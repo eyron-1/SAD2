@@ -52,13 +52,41 @@ export default function Login() {
 
       if (data?.user?.id) {
         // Await profile loading before navigating so ProtectedRoute never bounces back!
-        const userProfile = await loadProfile(data.user.id, true);
+        let userProfile = await loadProfile(data.user.id, true);
+
+        if (!userProfile) {
+          const registration = data.user.user_metadata?.signup_registration;
+          if (registration) {
+            const { data: completedProfile, error: completionError } =
+              await supabase.rpc('complete_official_signup', {
+                p_registration: registration,
+              });
+
+            if (completionError) {
+              await signOut().catch(() => {});
+              setSubmitting(false);
+              setSubmitError(friendlySupabaseError(completionError));
+              return;
+            }
+
+            if (completedProfile?.is_active === false) {
+              await signOut().catch(() => {});
+              setSubmitting(false);
+              setSubmitError(
+                'This incoming official account is inactive and is waiting for a current barangay editor to complete the handover and assign the seat.'
+              );
+              return;
+            }
+
+            userProfile = await loadProfile(data.user.id, true);
+          }
+        }
 
         if (!userProfile) {
           await signOut().catch(() => {});
           setSubmitting(false);
           setSubmitError(
-            'Signed in, but no official profile is linked to this account. If you just registered, please ensure you complete registration via Sign Up to link your account to a barangay.'
+            'Signed in, but no official profile is linked to this account. Please complete registration again or contact a barangay/SK editor.'
           );
           return;
         }
@@ -66,6 +94,10 @@ export default function Login() {
         if (userProfile.is_active === false) {
           await signOut().catch(() => {});
           setSubmitting(false);
+          if (userProfile.term_end) {
+            navigate('/', { replace: true });
+            return;
+          }
           setSubmitError(
             userProfile.term_end
               ? 'This official account is no longer active because the seat was handed over or the term has ended. You can no longer sign in to the Official Portal; please use the Public Resident Portal to view public records.'

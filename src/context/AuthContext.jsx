@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { friendlySupabaseError } from '../lib/validation';
+import { withOfficialTermStatus } from '../lib/officialTerm';
 
 const AuthContext = createContext(null);
 
@@ -49,10 +50,10 @@ export function AuthProvider({ children }) {
           }
 
           if (activeUserId.current === userId) {
-            setProfile(fallback);
+            setProfile(withOfficialTermStatus(fallback));
             setError('');
           }
-          return fallback;
+          return withOfficialTermStatus(fallback);
         }
 
         if (profileError) {
@@ -64,10 +65,11 @@ export function AuthProvider({ children }) {
         }
 
         if (activeUserId.current === userId) {
-          setProfile(data);
+          const normalizedProfile = withOfficialTermStatus(data);
+          setProfile(normalizedProfile);
           setError('');
         }
-        return data;
+        return withOfficialTermStatus(data);
       } catch (err) {
         console.error('loadProfile error:', err);
         if (activeUserId.current === userId) {

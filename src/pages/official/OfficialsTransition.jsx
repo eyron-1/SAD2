@@ -21,6 +21,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   UserRound,
+  Trash2,
 } from 'lucide-react';
 
 const EMPTY = { position_role: ROLES.CAPTAIN, outgoing_official_id: '', incoming_official_id: '', term_start: '', term_end: '', notes: '' };
@@ -48,6 +49,8 @@ export default function OfficialsTransition() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [deactivating, setDeactivating] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const [clearing, setClearing] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const scopeRoles = scope === 'sk' ? SK_OFFICIAL_ROLES : BARANGAY_ROLES;
   const canEdit = scope === 'sk'
@@ -134,6 +137,42 @@ export default function OfficialsTransition() {
       setSubmitError(friendlySupabaseError(deactivationError));
     } finally {
       setDeactivating(null);
+    }
+  };
+
+  const handleDeleteFormerAccount = async (id, name) => {
+    if (!window.confirm(`Permanently delete the old account for ${name}? This removes their login and profile and cannot be undone.`)) return;
+    setDeleting(id);
+    setSubmitError('');
+    try {
+      const { error: deleteError } = await supabase.rpc('delete_inactive_official_account', {
+        p_barangay_id: profile.barangay_id,
+        p_official_id: id,
+      });
+      if (deleteError) setSubmitError(friendlySupabaseError(deleteError));
+      else await Promise.all([refetchOfficials(), refetchTransitions()]);
+    } catch (accountError) {
+      setSubmitError(friendlySupabaseError(accountError));
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const handleClearHandoverHistory = async () => {
+    if (!window.confirm(`Clear all ${scope === 'sk' ? 'SK' : 'Barangay'} handover records? Current officials and accounts will not be changed.`)) return;
+    setClearing(true);
+    setSubmitError('');
+    try {
+      const { error: clearError } = await supabase.rpc('clear_official_handover_history', {
+        p_barangay_id: profile.barangay_id,
+        p_scope: scope,
+      });
+      if (clearError) setSubmitError(friendlySupabaseError(clearError));
+      else await refetchTransitions();
+    } catch (historyError) {
+      setSubmitError(friendlySupabaseError(historyError));
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -302,6 +341,50 @@ export default function OfficialsTransition() {
         )}
       </section>
 
+      <section className="space-y-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-civic-navy">
+              <UserMinus className="h-5 w-5 text-slate-500" /> Former officials
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">Inactive accounts whose official term has ended or was handed over.</p>
+          </div>
+          <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            {scopedOfficials.filter((o) => o.is_active === false).length} former
+          </span>
+        </div>
+
+        {scopedOfficials.filter((o) => o.is_active === false).length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-5 py-8 text-center">
+            <p className="text-sm text-slate-500">No former official accounts.</p>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {scopedOfficials.filter((o) => o.is_active === false).map((o) => (
+              <article key={o.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-bold text-slate-800">{o.full_name || 'Unnamed official'}</h3>
+                  <p className="mt-0.5 text-xs text-slate-500">{roleLabel(o.role)}</p>
+                  {o.term_end && <p className="mt-1 text-[11px] text-slate-400">Term ended {o.term_end}</p>}
+                </div>
+                {canEdit && (
+                  <button
+                    type="button"
+                    disabled={deleting === o.id}
+                    onClick={() => handleDeleteFormerAccount(o.id, o.full_name)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
+                    title="Permanently delete former account"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {deleting === o.id ? 'Deleting…' : 'Delete'}
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Modal Dialog Form for Official Turnover */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4">
@@ -417,7 +500,20 @@ export default function OfficialsTransition() {
             </h2>
             <p className="mt-1 text-sm text-slate-500">A chronological audit trail of leadership and term changes.</p>
           </div>
-          <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{scopedTransitions.length} {scopedTransitions.length === 1 ? 'record' : 'records'}</span>
+          <div className="flex items-center gap-2">
+            <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{scopedTransitions.length} {scopedTransitions.length === 1 ? 'record' : 'records'}</span>
+            {canEdit && scopedTransitions.length > 0 && (
+              <button
+                type="button"
+                disabled={clearing}
+                onClick={handleClearHandoverHistory}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {clearing ? 'Clearing…' : 'Clear handover records'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-3">

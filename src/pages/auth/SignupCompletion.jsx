@@ -29,6 +29,12 @@ export default function SignupCompletion() {
       try {
         const existingProfile = await loadProfile(session.user.id, true);
         if (existingProfile) {
+          if (existingProfile.is_active === false) {
+            pendingHandover.current = true;
+            await signOut();
+            if (active) setStatus('pending-handover');
+            return;
+          }
           navigate('/', { replace: true });
           return;
         }

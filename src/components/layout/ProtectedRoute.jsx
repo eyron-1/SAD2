@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { isSkRole } from '../../utils/roles';
@@ -10,6 +10,14 @@ import { friendlySupabaseError } from '../../lib/validation';
 export default function ProtectedRoute({ children, scope = 'any' }) {
   const { session, profile, loading, signOut } = useAuth();
   const [signOutError, setSignOutError] = useState('');
+
+  useEffect(() => {
+    if (session && profile?.is_active === false && profile.term_end) {
+      signOut().catch((error) => {
+        setSignOutError(friendlySupabaseError(error));
+      });
+    }
+  }, [session, profile, signOut]);
 
   const handleSignOut = async () => {
     try {
@@ -63,6 +71,10 @@ export default function ProtectedRoute({ children, scope = 'any' }) {
   }
 
   if (profile.is_active === false) {
+    if (profile.term_end) {
+      return <Navigate to="/" replace />;
+    }
+
     const slug = profile.barangays?.slug;
     const publicPortalPath = slug
       ? isSkRole(profile.role)
