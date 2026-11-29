@@ -38,7 +38,7 @@ const SEAT_DETAILS = {
 };
 
 export default function OfficialsTransition() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const [scope, setScope] = useState(() => isSkRole(profile?.role) ? 'sk' : 'barangay');
   const { rows: officials, loading: officialsLoading, error: officialsError, refetch: refetchOfficials } = useSupabaseTable('profiles', profile?.barangay_id, { select: '*' });
   const { rows: transitions, loading, error, refetch: refetchTransitions } = useSupabaseTable('officials_transitions', profile?.barangay_id);
@@ -108,6 +108,9 @@ export default function OfficialsTransition() {
       }
 
       await Promise.all([refetchOfficials(), refetchTransitions()]);
+      if (form.outgoing_official_id === profile?.id || form.incoming_official_id === profile?.id) {
+        await refreshProfile();
+      }
       closeModal();
     } catch (handoverError) {
       setSubmitError(friendlySupabaseError(handoverError));

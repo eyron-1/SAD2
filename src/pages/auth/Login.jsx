@@ -10,7 +10,7 @@ import SystemLogo from '../../components/ui/SystemLogo';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { session, profile, loadProfile } = useAuth();
+  const { session, profile, loadProfile, signOut } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
@@ -18,7 +18,7 @@ export default function Login() {
 
   // Auto-redirect if already signed in with an active profile
   useEffect(() => {
-    if (session && profile) {
+    if (session && profile && profile.is_active !== false) {
       const dest = isSkRole(profile.role) ? '/sk' : '/dashboard';
       navigate(dest, { replace: true });
     }
@@ -52,16 +52,29 @@ export default function Login() {
 
       if (data?.user?.id) {
         // Await profile loading before navigating so ProtectedRoute never bounces back!
-        const userProfile = await loadProfile(data.user.id);
-        setSubmitting(false);
+        const userProfile = await loadProfile(data.user.id, true);
 
         if (!userProfile) {
+          await signOut().catch(() => {});
+          setSubmitting(false);
           setSubmitError(
             'Signed in, but no official profile is linked to this account. If you just registered, please ensure you complete registration via Sign Up to link your account to a barangay.'
           );
           return;
         }
 
+        if (userProfile.is_active === false) {
+          await signOut().catch(() => {});
+          setSubmitting(false);
+          setSubmitError(
+            userProfile.term_end
+              ? 'This official account is no longer active because the seat was handed over or the term has ended. You can no longer sign in to the Official Portal; please use the Public Resident Portal to view public records.'
+              : 'This official account is inactive and awaiting handover completion. Please wait until an active barangay editor completes the handover.'
+          );
+          return;
+        }
+
+        setSubmitting(false);
         const dest = isSkRole(userProfile.role) ? '/sk' : '/dashboard';
         navigate(dest, { replace: true });
       } else {
