@@ -10,7 +10,10 @@ create policy "users create own profile" on public.profiles
       role in ('kagawad', 'staff', 'sk_kagawad')
       or (role in ('sk_chairperson', 'sk_treasurer') and public.is_sk_role_available(barangay_id, role::text))
       or (role in ('captain', 'secretary', 'treasurer') and public.is_barangay_role_available(barangay_id, role::text))
-      or (role = 'captain' and is_active is false)
+      or (role in (
+        'captain', 'secretary', 'treasurer', 'kagawad', 'staff',
+        'sk_chairperson', 'sk_treasurer', 'sk_kagawad'
+      ) and is_active is false)
       or public.is_empty_barangay(barangay_id)
     )
   );
@@ -77,8 +80,8 @@ begin
   end if;
   v_role := v_role_text::public.official_role;
 
-  if v_pending_handover and (v_role <> 'captain' or v_tenant_mode <> 'existing') then
-    raise exception 'Only an incoming Captain in an existing barangay can be registered for handover';
+  if v_pending_handover and v_tenant_mode <> 'existing' then
+    raise exception 'Incoming officials must join an existing barangay';
   end if;
 
   if v_tenant_mode = 'existing' then
@@ -123,7 +126,7 @@ begin
      and is_active;
 
   if v_active_seats >= v_seat_limit then
-    if v_role = 'captain' and v_pending_handover then
+    if v_pending_handover then
       v_is_active := false;
     else
       raise exception 'Official Seat Limit Reached: this position has no available seat in the selected barangay';

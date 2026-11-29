@@ -44,7 +44,10 @@ create policy "users create own profile" on profiles
       role in ('kagawad', 'staff', 'sk_kagawad')
       or (role in ('sk_chairperson', 'sk_treasurer') and is_sk_role_available(barangay_id, role::text))
       or (role in ('captain', 'secretary', 'treasurer') and is_barangay_role_available(barangay_id, role::text))
-      or (role = 'captain' and is_active is false)
+      or (role in (
+        'captain', 'secretary', 'treasurer', 'kagawad', 'staff',
+        'sk_chairperson', 'sk_treasurer', 'sk_kagawad'
+      ) and is_active is false)
       or is_empty_barangay(barangay_id)
     )
   );

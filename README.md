@@ -127,11 +127,12 @@ This lets active editors view inactive accounts in their own barangay and
 applies roster changes and handover history as one validated transaction.
 Barangay Staff can record and end Barangay official terms; active SK Chairpersons
 and Treasurers can manage SK handovers. The handover page separates Barangay and
-SK seats and history. To register a new incoming Captain while the current
-Captain still occupies the seat, sign up under **Join existing**, select
-**Barangay Captain**, and choose **Register as incoming Captain**. The account
-remains inactive until an authorized Barangay editor or Staff member records the
-handover and selects it.
+SK seats and history. To register an incoming official while the current holder
+occupies the seat, sign up under **Join existing**, select the official position,
+and choose **Register as incoming [position]**. This option is available for
+Barangay and SK positions. The account remains inactive until an authorized
+Barangay editor or Staff member (for Barangay seats) or active SK Chairperson or
+SK Treasurer (for SK seats) records the handover and selects it.
 
 To enable public disclosure document uploads on an existing database, run
 `supabase/migrations/migration_transparency_documents.sql` after the base schema and role

@@ -127,7 +127,7 @@ export default function Signup() {
           return;
         }
         if (existingProfiles && existingProfiles.length >= limit) {
-          if (form.role === ROLES.CAPTAIN && registerForHandover) {
+          if (registerForHandover) {
             pendingHandover = true;
           } else {
             setSubmitError(
@@ -188,9 +188,9 @@ export default function Signup() {
       if (!profile.is_active) {
         try {
           await signOut();
-          setSubmitMessage('Your account is registered as an incoming Captain. It will remain inactive until a current barangay editor records the handover and selects your account. You can sign in after the handover is complete.');
+          setSubmitMessage(`Your account is registered as an incoming ${roleLabel(form.role)}. It will remain inactive until an authorized barangay or SK editor records the handover and selects your account. You can sign in after the handover is complete.`);
         } catch (signOutError) {
-          setSubmitError(`Your incoming Captain account was created, but sign-out failed: ${friendlySupabaseError(signOutError)} Sign out manually; the account must remain inactive until a current editor completes the handover.`);
+          setSubmitError(`Your incoming ${roleLabel(form.role)} account was created, but sign-out failed: ${friendlySupabaseError(signOutError)} Sign out manually; the account must remain inactive until an authorized barangay or SK editor completes the handover.`);
         }
       } else {
         const userProfile = await loadProfile(authData.user.id, true);
@@ -299,7 +299,7 @@ export default function Signup() {
                 }} error={fieldErrors.role}>
                   {selfRegisterableRoles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
                 </FormField>
-                {tenantMode === 'existing' && form.role === ROLES.CAPTAIN && (
+                {tenantMode === 'existing' && (
                   <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
                     <input
                       type="checkbox"
@@ -308,9 +308,9 @@ export default function Signup() {
                       className="mt-0.5 h-4 w-4 rounded border-amber-400 text-civic-leaf focus:ring-civic-leaf"
                     />
                     <span>
-                      <span className="block font-semibold">Register as incoming Captain</span>
+                      <span className="block font-semibold">Register as incoming {roleLabel(form.role)}</span>
                       <span className="mt-1 block text-xs leading-5 text-amber-900">
-                        If the Captain seat is occupied, your account will stay inactive until a current barangay editor records the handover.
+                        If this official seat is occupied, your account will stay inactive until an authorized barangay or SK editor records the handover.
                       </span>
                     </span>
                   </label>

@@ -92,7 +92,7 @@ export default function SignupCompletion() {
         )}
         {status === 'pending-handover' && (
           <div role="status" className="space-y-3 text-sm text-slate-600">
-            <p>Your incoming Captain account is inactive until a current barangay editor records the handover and selects your account.</p>
+            <p>Your incoming official account is inactive until an authorized barangay or SK editor records the handover and selects your account.</p>
             <Link to="/" className="inline-flex font-semibold text-civic-leaf hover:underline">Go to the public portal</Link>
           </div>
         )}
