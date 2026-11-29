@@ -31,9 +31,9 @@ import {
 
 const BARANGAY_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard/funds', label: 'Fund Sourcing', icon: Landmark },
   { to: '/dashboard/budget', label: 'Budget Allocation', icon: PieChart },
   { to: '/dashboard/expenses', label: 'Expenses', icon: Receipt },
-  { to: '/dashboard/funds', label: 'Fund Sourcing', icon: Landmark },
   { to: '/dashboard/programs', label: 'Programs & Projects', icon: FolderKanban },
   { to: '/dashboard/documents', label: 'Public Documents', icon: FileText },
   { to: '/dashboard/feedback', label: 'Community Feedback', icon: MessageSquare },
@@ -46,9 +46,9 @@ const BARANGAY_NAV = [
 
 const SK_NAV = [
   { to: '/sk', label: 'SK Dashboard', icon: LayoutDashboard },
+  { to: '/sk/funds', label: 'SK Fund Sourcing', icon: Landmark },
   { to: '/sk/budget', label: 'SK Budget', icon: PieChart },
   { to: '/sk/expenses', label: 'SK Expenses', icon: Receipt },
-  { to: '/sk/funds', label: 'SK Fund Sourcing', icon: Landmark },
   { to: '/sk/programs', label: 'SK Programs', icon: FolderKanban },
   { to: '/sk/documents', label: 'SK Documents', icon: FileText },
   { to: '/sk/feedback', label: 'SK Community Feedback', icon: MessageSquare },
