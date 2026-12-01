@@ -124,7 +124,8 @@ To enable complete officials handovers on an existing database, run
 security migrations, including `supabase/migrations/migration_signup_barangay_editors.sql`.
 Re-run the updated handover migration when deploying later handover changes.
 This lets active editors view inactive accounts in their own barangay and
-applies roster changes and handover history as one validated transaction.
+lets each signed-in user read their own profile for login, and applies roster
+changes and handover history as one validated transaction.
 Barangay Staff can record and end Barangay official terms; active SK Chairpersons
 and Treasurers can manage SK handovers. The handover page separates Barangay and
 SK seats and history. To register an incoming official while the current holder

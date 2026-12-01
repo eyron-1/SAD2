@@ -94,15 +94,9 @@ export default function Login() {
         if (userProfile.is_active === false) {
           await signOut().catch(() => {});
           setSubmitting(false);
-          if (userProfile.term_end) {
-            navigate('/', { replace: true });
-            return;
-          }
-          setSubmitError(
-            userProfile.term_end
-              ? 'This official account is no longer active because the seat was handed over or the term has ended. You can no longer sign in to the Official Portal; please use the Public Resident Portal to view public records.'
-              : 'This official account is inactive and awaiting handover completion. Please wait until an active barangay editor completes the handover.'
-          );
+          setSubmitError(userProfile.term_end
+            ? `This official account is inactive because its term ended or the seat was handed over (recorded term end: ${userProfile.term_end}). Please contact an active editor to confirm the handover, or use the public portal.`
+            : 'This official account is inactive and awaiting handover completion. Please wait until an active barangay editor completes the handover.');
           return;
         }
 

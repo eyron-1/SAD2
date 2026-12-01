@@ -56,6 +56,10 @@ drop policy if exists "editors read barangay profiles" on profiles;
 create policy "editors read barangay profiles" on profiles for select
   using (public.can_read_barangay_profiles(barangay_id));
 
+drop policy if exists "users read own profile" on profiles;
+create policy "users read own profile" on profiles
+  for select using (id = auth.uid());
+
 create or replace function protect_profile_privilege_fields()
 returns trigger
 language plpgsql
