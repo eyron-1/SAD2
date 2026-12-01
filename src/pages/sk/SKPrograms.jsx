@@ -21,6 +21,7 @@ import FormField from "../../components/ui/FormField";
 import ErrorBanner from "../../components/ui/ErrorBanner";
 import Badge from "../../components/ui/Badge";
 import ProgramMediaGallery from "../../components/programs/ProgramMediaGallery";
+import { ManagementPageHeader, ManagementStatCard } from "../../components/ui/ManagementUI";
 import {
   FolderKanban,
   Plus,
@@ -32,6 +33,7 @@ import {
   Calendar,
   Tag,
   Wallet,
+  Clock,
 } from "lucide-react";
 
 const STATUSES = ["planned", "ongoing", "completed", "cancelled"];
@@ -182,61 +184,47 @@ export default function SKPrograms() {
   );
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-            <FolderKanban className="w-8 h-8 text-civic-emerald" /> SK Programs
-            & Projects
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Manage youth-focused programs, project budgets, timelines, and
-            status.
-          </p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="SK Programs & Projects"
+        description="Manage youth-focused programs, project budgets, timelines, and status."
+        icon={FolderKanban}
+      >
         {canEdit && (
           <button onClick={() => openModal()} className="btn-emerald">
             <Plus className="w-4 h-4" /> Add New SK Program
           </button>
         )}
-      </div>
+      </ManagementPageHeader>
       <ErrorBanner message={error} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card">
-          <p className="text-xs font-bold text-slate-500 uppercase">
-            Total SK Programs
-          </p>
-          <p className="text-2xl font-bold text-civic-navy mt-1">
-            {stats.total}
-          </p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-bold text-slate-500 uppercase">
-            Ongoing Youth Projects
-          </p>
-          <p className="text-2xl font-bold text-emerald-700 mt-1">
-            {stats.ongoing}
-          </p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-bold text-slate-500 uppercase">
-            Completed Projects
-          </p>
-          <p className="text-2xl font-bold text-blue-700 mt-1">
-            {stats.completed}
-          </p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-bold text-slate-500 uppercase">
-            Program Budgets
-          </p>
-          <p className="text-xl font-bold text-amber-800 mt-1">
-            ₱
-            {stats.budget.toLocaleString(undefined, {
-              maximumFractionDigits: 0,
-            })}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ManagementStatCard
+          label="Total SK Programs"
+          value={stats.total}
+          icon={FolderKanban}
+          tone="bg-slate-100 text-civic-navy"
+        />
+        <ManagementStatCard
+          label="Ongoing Youth Projects"
+          value={stats.ongoing}
+          icon={Clock}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone="text-emerald-700"
+        />
+        <ManagementStatCard
+          label="Completed Projects"
+          value={stats.completed}
+          icon={Calendar}
+          tone="bg-blue-50 text-blue-700"
+          valueTone="text-blue-700"
+        />
+        <ManagementStatCard
+          label="Program Budgets"
+          value={`₱${stats.budget.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-amber-50 text-amber-700"
+          valueTone="text-amber-800"
+        />
       </div>
       <div className="card p-4 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">

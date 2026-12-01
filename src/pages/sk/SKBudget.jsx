@@ -7,8 +7,9 @@ import { validateRequired, validateCurrency, validateFiscalYear, runValidators, 
 import { isSkEditor } from '../../utils/roles';
 import FormField from '../../components/ui/FormField';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader, ManagementStatCard } from '../../components/ui/ManagementUI';
 import { sumAmounts, sumActiveAmounts } from '../../lib/financial';
-import { PieChart, Plus, Search, Filter, Edit3, Trash2, X, Receipt, Wallet } from 'lucide-react';
+import { PieChart, Plus, Search, Filter, Edit3, Trash2, X, Receipt, Wallet, Landmark } from 'lucide-react';
 
 const CATEGORIES = ['Youth Development', 'CBYDP (Comprehensive Barangay Youth Development Plan)', 'ABYIP (Annual Barangay Youth Investment Program)', 'Sports & Recreation', 'Education & Training', 'Environment', 'Health Awareness', 'Livelihood', 'Leadership & Governance', 'Other'];
 const EMPTY = { sk_fund_source_id: '', fiscal_year: '', category: CATEGORIES[0], amount: '', description: '' };
@@ -158,8 +159,14 @@ export default function SKBudget() {
       : { tone: 'emerald', title: 'Budget is within available funding', message: 'Current SK allocations are backed by sourced funds.' };
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3"><PieChart className="w-8 h-8 text-civic-emerald" /> SK Budget Allocations</h1><p className="text-slate-600 text-sm mt-1">Manage youth budget allocations by category and fiscal year.</p></div>{canEdit && <button onClick={() => openModal()} className="btn-emerald shrink-0"><Plus className="w-4 h-4" /> Add New SK Allocation</button>}</div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="SK Budget Allocations"
+        description="Manage youth budget allocations by category and fiscal year."
+        icon={PieChart}
+      >
+        {canEdit && <button onClick={() => openModal()} className="btn-emerald"><Plus className="w-4 h-4" /> Add New SK Allocation</button>}
+      </ManagementPageHeader>
       <ErrorBanner message={error || fundsError || expensesError} />
       <div className={`rounded-xl border p-4 ${budgetStatus.tone === 'rose' ? 'border-rose-200 bg-rose-50 text-rose-800' : budgetStatus.tone === 'amber' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
         <p className="text-xs font-bold uppercase tracking-wider">SK Budget Status</p>
@@ -178,7 +185,18 @@ export default function SKBudget() {
           <div className={`h-full rounded-full ${remainingBudget < 0 ? 'bg-rose-500' : utilization > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${utilization}%` }} />
         </div>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"><div className="card"><span className="text-xs font-bold text-slate-400 uppercase tracking-wider">SK Funds Sourced</span><p className="text-2xl font-bold text-civic-navy">₱{totalSourced.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p></div><div className="card"><span className="text-xs font-bold text-slate-400 uppercase tracking-wider">SK Budget Allocated</span><p className="text-2xl font-bold text-civic-navy">₱{totalAllocated.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p></div><div className="card"><span className="text-xs font-bold text-slate-400 uppercase tracking-wider"><Receipt className="w-4 h-4 inline text-amber-600" /> SK Expenses Spent</span><p className="text-2xl font-bold text-civic-navy">₱{totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p></div><div className="card"><span className="text-xs font-bold text-slate-400 uppercase tracking-wider"><Wallet className="w-4 h-4 inline text-emerald-600" /> Remaining SK Budget</span><p className={`text-2xl font-bold ${remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>₱{remainingBudget.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p></div></div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ManagementStatCard label="SK Funds Sourced" value={`₱${totalSourced.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={Landmark} tone="bg-emerald-50 text-emerald-700" />
+        <ManagementStatCard label="SK Budget Allocated" value={`₱${totalAllocated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={PieChart} tone="bg-blue-50 text-blue-700" />
+        <ManagementStatCard label="SK Expenses Spent" value={`₱${totalSpent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={Receipt} tone="bg-amber-50 text-amber-700" />
+        <ManagementStatCard
+          label="Remaining SK Budget"
+          value={`₱${remainingBudget.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-700'}
+        />
+      </div>
       <div className="card p-4 flex flex-col sm:flex-row items-center gap-3"><div className="relative flex-1 w-full"><Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" /><input className="input-field pl-10" placeholder="Search SK fiscal year, category, description..." value={search} onChange={(event) => setSearch(event.target.value)} /></div><div className="flex items-center gap-2 w-full sm:w-auto"><Filter className="w-4 h-4 text-slate-400" /><select className="input-field text-xs font-semibold" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)}><option value="all">All Years</option>{years.map((year) => <option key={year} value={year}>{year}</option>)}</select><select className="input-field text-xs font-semibold" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="all">All SK Categories</option>{CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></div></div>
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">

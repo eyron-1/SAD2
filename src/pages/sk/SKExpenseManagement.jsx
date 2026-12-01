@@ -6,6 +6,7 @@ import { validateRequired, validateCurrency, runValidators, formatCurrencyInput,
 import { isSkEditor } from '../../utils/roles';
 import FormField from '../../components/ui/FormField';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader, ManagementStatCard } from '../../components/ui/ManagementUI';
 import SelectedFilePreview from '../../components/ui/SelectedFilePreview';
 import ImageLightbox from '../../components/ui/ImageLightbox';
 import { sumAmounts, sumActiveAmounts } from '../../lib/financial';
@@ -191,34 +192,41 @@ export default function SKExpenseManagement() {
       : { tone: 'emerald', title: 'Spending is within budget', message: 'Recorded SK expenses are within available allocations and sourced funds.' };
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-        <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3"><Receipt className="w-8 h-8 text-civic-emerald" /> SK Expenses</h1>
-        <p className="text-slate-600 text-sm mt-1">Record and monitor Sangguniang Kabataan expenditures separately from barangay expenses.</p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="SK Expenses"
+        description="Record and monitor Sangguniang Kabataan expenditures separately from barangay expenses."
+        icon={Receipt}
+      >
         {canEdit && <button onClick={() => openModal()} className="btn-emerald"><Plus className="w-4 h-4" /> Record New SK Expense</button>}
-      </div>
+      </ManagementPageHeader>
       <ErrorBanner message={error || allocationsError || fundsError || programsError} />
       <div className={`rounded-xl border p-4 ${expenseStatus.tone === 'rose' ? 'border-rose-200 bg-rose-50 text-rose-800' : expenseStatus.tone === 'amber' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
         <p className="text-xs font-bold uppercase tracking-wider">SK Financial Status</p>
         <h2 className="mt-1 text-base font-bold">{expenseStatus.title}</h2>
         <p className="mt-2 text-sm">{expenseStatus.message}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total SK Expenses</span>
-          <p className="text-2xl font-bold text-civic-navy">₱{totalSpent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-          <p className="text-xs text-slate-500">{rows.length} expense record{rows.length !== 1 ? 's' : ''}</p>
-        </div>
-        <div className="card space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400"><PieChart className="h-4 w-4 text-blue-600" /> Total Allocated SK Budget</span>
-          <p className="text-2xl font-bold text-civic-navy">₱{totalAllocated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-        </div>
-        <div className="card space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400"><Wallet className="h-4 w-4 text-emerald-600" /> Remaining SK Budget</span>
-          <p className={`text-2xl font-bold ${remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>₱{remainingBudget.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ManagementStatCard
+          label="Total SK Expenses"
+          value={`₱${totalSpent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Receipt}
+          tone="bg-amber-50 text-amber-700"
+          detail={`${rows.length} expense record${rows.length !== 1 ? 's' : ''}`}
+        />
+        <ManagementStatCard
+          label="Total Allocated SK Budget"
+          value={`₱${totalAllocated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={PieChart}
+          tone="bg-blue-50 text-blue-700"
+        />
+        <ManagementStatCard
+          label="Remaining SK Budget"
+          value={`₱${remainingBudget.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-700'}
+        />
       </div>
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="relative w-full flex-1">

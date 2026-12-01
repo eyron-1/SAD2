@@ -125,11 +125,11 @@ export default function OfficialLayout() {
       >
         {/* Sidebar Header with Barangay Logo */}
         <div className="p-5 border-b border-white/10 flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/15 overflow-hidden shadow-inner">
+          <div className="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/30 overflow-hidden shadow-inner">
             {logoUrl ? (
-              <img src={logoUrl} alt={bgyName} className="w-full h-full object-cover rounded-lg" />
+              <img src={logoUrl} alt={bgyName} className="w-full h-full object-contain rounded-lg" />
             ) : (
-              <SystemLogo className="w-full h-full object-cover rounded-lg" />
+              <SystemLogo className="w-full h-full object-contain rounded-lg" />
             )}
           </div>
 
@@ -248,11 +248,13 @@ export default function OfficialLayout() {
             </button>
 
             <div className="flex items-center gap-2.5 min-w-0">
-              {logoUrl ? (
-                <img src={logoUrl} alt={bgyName} className="w-7 h-7 rounded-md object-cover border border-slate-200" />
-              ) : (
-                <SystemLogo className="w-7 h-7 rounded-md object-cover border border-slate-200" />
-              )}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+                {logoUrl ? (
+                  <img src={logoUrl} alt={bgyName} className="h-full w-full rounded-lg object-contain" />
+                ) : (
+                  <SystemLogo className="h-full w-full rounded-lg object-contain" />
+                )}
+              </span>
               <h1 className="font-bold text-slate-800 text-lg hidden sm:block truncate">{bgyName}</h1>
             </div>
           </div>

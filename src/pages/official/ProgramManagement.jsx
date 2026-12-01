@@ -9,6 +9,7 @@ import FormField from '../../components/ui/FormField';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Badge from '../../components/ui/Badge';
 import ProgramMediaGallery from '../../components/programs/ProgramMediaGallery';
+import { ManagementPageHeader, ManagementStatCard } from '../../components/ui/ManagementUI';
 import {
   FolderKanban,
   Plus,
@@ -242,69 +243,50 @@ export default function ProgramManagement() {
   });
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-            <FolderKanban className="w-8 h-8 text-civic-emerald" /> Program & Project Management
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Track community programs, timelines, budget allocations, and categorized resident sectors.
-          </p>
-        </div>
-
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="Program & Project Management"
+        description="Track community programs, timelines, budget allocations, and categorized resident sectors."
+        icon={FolderKanban}
+      >
         {canEdit && (
-          <button onClick={() => openModal()} className="btn-emerald shrink-0">
+          <button onClick={() => openModal()} className="btn-emerald">
             <Plus className="w-4 h-4" /> Add New Program
           </button>
         )}
-      </div>
+      </ManagementPageHeader>
 
       <ErrorBanner message={error} />
 
       {/* Program Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-civic-navy/10 text-civic-navy flex items-center justify-center shrink-0">
-            <FolderKanban className="w-5 h-5 text-civic-navy" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Programs</p>
-            <p className="text-2xl font-bold text-civic-navy mt-0.5">{stats.totalPrograms}</p>
-          </div>
-        </div>
-
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-emerald-600" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ongoing</p>
-            <p className="text-2xl font-bold text-emerald-700 mt-0.5">{stats.ongoingPrograms}</p>
-          </div>
-        </div>
-
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-            <HeartHandshake className="w-5 h-5 text-blue-600" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Beneficiary Sectors</p>
-            <p className="text-2xl font-bold text-blue-900 mt-0.5">{stats.activeSectorsCount} Reached</p>
-          </div>
-        </div>
-
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Allocated Budget</p>
-            <p className="text-xl font-bold text-amber-900 mt-0.5">
-              ₱{stats.totalBudget.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ManagementStatCard
+          label="Total Programs"
+          value={stats.totalPrograms}
+          icon={FolderKanban}
+          tone="bg-slate-100 text-civic-navy"
+        />
+        <ManagementStatCard
+          label="Ongoing"
+          value={stats.ongoingPrograms}
+          icon={Clock}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone="text-emerald-700"
+        />
+        <ManagementStatCard
+          label="Beneficiary Sectors"
+          value={`${stats.activeSectorsCount} Reached`}
+          icon={HeartHandshake}
+          tone="bg-blue-50 text-blue-700"
+          valueTone="text-blue-900"
+        />
+        <ManagementStatCard
+          label="Allocated Budget"
+          value={`₱${stats.totalBudget.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-amber-50 text-amber-700"
+          valueTone="text-amber-900"
+        />
       </div>
 
       {/* Search and Filters */}

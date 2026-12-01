@@ -5,6 +5,7 @@ import { validateRequired, validateCurrency, validateFiscalYear, runValidators, 
 import { isBarangayEditor } from '../../utils/roles';
 import FormField from '../../components/ui/FormField';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader, ManagementStatCard } from '../../components/ui/ManagementUI';
 import SelectedFilePreview from '../../components/ui/SelectedFilePreview';
 import { sumAmounts } from '../../lib/financial';
 import { supabase } from '../../lib/supabaseClient';
@@ -147,55 +148,32 @@ export default function FundSourcing() {
   const unallocatedBalance = totalSourced - totalAllocated;
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-            <Landmark className="w-8 h-8 text-civic-emerald" /> Fund Sourcing & Inflows
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Track statutory IRA, national grants, municipal subsidies, and local revenue.
-          </p>
-        </div>
-
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="Fund Sourcing & Inflows"
+        description="Track statutory IRA, national grants, municipal subsidies, and local revenue."
+        icon={Landmark}
+      >
         {canEdit && (
-          <button onClick={() => openModal()} className="btn-emerald shrink-0">
+          <button onClick={() => openModal()} className="btn-emerald">
             <Plus className="w-4 h-4" /> Record New Fund Source
           </button>
         )}
-      </div>
+      </ManagementPageHeader>
 
       <ErrorBanner message={error} />
 
       {/* Financial Telemetry KPI Cards */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Landmark className="w-4 h-4 text-civic-emerald" /> Total Funds Sourced
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱{totalSourced.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <PieChart className="w-4 h-4 text-blue-600" /> Allocated to Budget
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱{totalAllocated.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Wallet className="w-4 h-4 text-emerald-600" /> Available Unallocated Funds
-          </span>
-          <p className={`text-2xl font-bold ${unallocatedBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
-            ₱{unallocatedBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ManagementStatCard label="Total Funds Sourced" value={`₱${totalSourced.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={Landmark} tone="bg-emerald-50 text-emerald-700" />
+        <ManagementStatCard label="Allocated to Budget" value={`₱${totalAllocated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={PieChart} tone="bg-blue-50 text-blue-700" />
+        <ManagementStatCard
+          label="Available Unallocated Funds"
+          value={`₱${unallocatedBalance.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={unallocatedBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}
+        />
       </div>
 
       {/* Filter and Search Bar */}

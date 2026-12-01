@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useSupabaseTable } from '../../hooks/useSupabaseTable';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader } from '../../components/ui/ManagementUI';
 import Badge from '../../components/ui/Badge';
 import ImageLightbox from '../../components/ui/ImageLightbox';
 import { MessageSquare, Phone, Calendar, Image as ImageIcon, UserCheck, Eye, Trash2 } from 'lucide-react';
@@ -42,16 +43,12 @@ export default function FeedbackManagement() {
   const filteredRows = statusFilter === 'all' ? rows : rows.filter((r) => r.status === statusFilter);
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-          <MessageSquare className="w-8 h-8 text-civic-emerald" /> Community Feedback & Concerns
-        </h1>
-        <p className="text-slate-600 text-sm mt-1">
-          Review complaints, suggestions, and official inquiries submitted by barangay residents.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="Community Feedback & Concerns"
+        description="Review complaints, suggestions, and official inquiries submitted by barangay residents."
+        icon={MessageSquare}
+      />
 
       <ErrorBanner message={error || actionError} />
 

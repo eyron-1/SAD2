@@ -22,6 +22,7 @@ import {
 import FormField from "../../components/ui/FormField";
 import ErrorBanner from "../../components/ui/ErrorBanner";
 import ExpandableDescription from "../../components/ui/ExpandableDescription";
+import { ManagementPageHeader, ManagementStatCard } from "../../components/ui/ManagementUI";
 import {
   PieChart,
   Plus,
@@ -318,25 +319,19 @@ export default function BudgetManagement() {
   const utilizationWidth = Math.min(Math.max(budgetUtilization, 0), 100);
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-            <PieChart className="w-8 h-8 text-civic-emerald" /> Budget
-            Allocations
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Manage statutory allocations per category and fiscal year.
-          </p>
-        </div>
-
+      <ManagementPageHeader
+        title="Budget Allocations"
+        description="Manage statutory allocations per category and fiscal year."
+        icon={PieChart}
+      >
         {canEdit && (
-          <button onClick={() => openModal()} className="btn-emerald shrink-0">
+          <button onClick={() => openModal()} className="btn-emerald">
             <Plus className="w-4 h-4" /> Add New Allocation
           </button>
         )}
-      </div>
+      </ManagementPageHeader>
 
       <ErrorBanner message={error} />
 
@@ -396,47 +391,17 @@ export default function BudgetManagement() {
       </div>
 
       {/* Financial Telemetry KPI Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Landmark className="w-4 h-4 text-civic-emerald" /> Total Funds
-            Sourced
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            {formatCurrency(totalSourced)}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <PieChart className="w-4 h-4 text-blue-600" /> Total Budget
-            Allocated
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            {formatCurrency(totalAllocated)}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Receipt className="w-4 h-4 text-amber-600" /> Total Expenses Spent
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            {formatCurrency(totalSpent)}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Wallet className="w-4 h-4 text-emerald-600" /> Remaining Unspent
-            Budget
-          </span>
-          <p
-            className={`text-2xl font-bold ${remainingBudget < 0 ? "text-rose-600" : "text-emerald-700"}`}
-          >
-            {formatCurrency(remainingBudget)}
-          </p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ManagementStatCard label="Total Funds Sourced" value={formatCurrency(totalSourced)} icon={Landmark} tone="bg-emerald-50 text-emerald-700" />
+        <ManagementStatCard label="Total Budget Allocated" value={formatCurrency(totalAllocated)} icon={PieChart} tone="bg-blue-50 text-blue-700" />
+        <ManagementStatCard label="Total Expenses Spent" value={formatCurrency(totalSpent)} icon={Receipt} tone="bg-amber-50 text-amber-700" />
+        <ManagementStatCard
+          label="Remaining Unspent Budget"
+          value={formatCurrency(remainingBudget)}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={remainingBudget < 0 ? "text-rose-600" : "text-emerald-700"}
+        />
       </div>
 
       {/* Filter and Search Bar */}

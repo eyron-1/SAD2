@@ -5,6 +5,7 @@ import { validateRequired, validateCurrency, validateFiscalYear, runValidators, 
 import { isSkEditor } from '../../utils/roles';
 import FormField from '../../components/ui/FormField';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader, ManagementStatCard } from '../../components/ui/ManagementUI';
 import SelectedFilePreview from '../../components/ui/SelectedFilePreview';
 import { supabase } from '../../lib/supabaseClient';
 import { getFundProofUrl } from '../../lib/fundProof';
@@ -162,49 +163,34 @@ export default function SKFundSourcing() {
   );
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-        <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-          <Landmark className="w-8 h-8 text-civic-emerald" /> SK Fund Sourcing
-        </h1>
-        <p className="text-slate-600 text-sm mt-1">
-          Track and manage Sangguniang Kabataan fund sources — IRA allotments, grants, and donations.
-        </p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="SK Fund Sourcing"
+        description="Track and manage Sangguniang Kabataan fund sources — IRA allotments, grants, and donations."
+        icon={Landmark}
+      >
         {canEdit && <button onClick={() => openModal()} className="btn-emerald"><Plus className="w-4 h-4" /> Add New SK Fund Source</button>}
-      </div>
+      </ManagementPageHeader>
 
       <ErrorBanner message={error || allocationsError} />
 
       {/* Summary KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="card space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <Landmark className="h-4 w-4 text-civic-emerald" /> Total SK Funds Sourced
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱{totalFunds.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-xs text-slate-500">{rows.length} source{rows.length !== 1 ? 's' : ''} recorded</p>
-        </div>
-        <div className="card space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <PieChart className="h-4 w-4 text-blue-600" /> Allocated to SK Budget
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱{totalAllocated.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-        <div className="card space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <Wallet className="h-4 w-4 text-emerald-600" /> Available Unallocated Funds
-          </span>
-          <p className={`text-2xl font-bold ${availableFunds < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
-            ₱{availableFunds.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ManagementStatCard
+          label="Total SK Funds Sourced"
+          value={`₱${totalFunds.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Landmark}
+          tone="bg-emerald-50 text-emerald-700"
+          detail={`${rows.length} source${rows.length !== 1 ? 's' : ''} recorded`}
+        />
+        <ManagementStatCard label="Allocated to SK Budget" value={`₱${totalAllocated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`} icon={PieChart} tone="bg-blue-50 text-blue-700" />
+        <ManagementStatCard
+          label="Available Unallocated Funds"
+          value={`₱${availableFunds.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={availableFunds < 0 ? 'text-rose-600' : 'text-emerald-700'}
+        />
       </div>
 
       <div className="card p-4 flex items-center">

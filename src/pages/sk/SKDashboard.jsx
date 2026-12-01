@@ -1,22 +1,25 @@
-import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSupabaseTable } from "../../hooks/useSupabaseTable";
 import { roleLabel } from "../../utils/roles";
 import ErrorBanner from "../../components/ui/ErrorBanner";
-import SystemLogo from "../../components/ui/SystemLogo";
 import {
-  ArrowRight,
-  ArrowUpRight,
+  OfficialDashboardHero,
+  DashboardMetricCard,
+  DashboardQuickAction,
+  DashboardSectionHeading,
+  DashboardOutlookPanel,
+} from "../../components/layout/OfficialDashboardShell";
+import {
   Bot,
   FolderKanban,
   Landmark,
   MessageSquare,
   PieChart,
-  RefreshCw,
   Receipt,
   Settings,
   Users,
   BarChart3,
+  TrendingUp,
 } from "lucide-react";
 
 const formatCurrency = (value) =>
@@ -95,31 +98,6 @@ const quickActions = [
   },
 ];
 
-function MetricCard({ to, label, value, detail, icon: Icon, tone, loading }) {
-  return (
-    <Link
-      to={to}
-      className="group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-civic-emerald/40 hover:shadow-card-hover focus-visible:outline-offset-4"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
-          {label}
-        </p>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-          <Icon className="h-5 w-5" />
-        </span>
-      </div>
-      <p className="mt-2 break-words text-[clamp(1.05rem,1.4vw,1.35rem)] font-bold tracking-tight text-civic-navy">
-        {loading ? "Loading…" : value}
-      </p>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-xs text-slate-500">{detail}</span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-civic-emerald" />
-      </div>
-    </Link>
-  );
-}
-
 export default function SKDashboard() {
   const { profile } = useAuth();
   const { rows: budget, loading: budgetLoading, error: e1, refetch: refetchBudget } = useSupabaseTable(
@@ -142,6 +120,7 @@ export default function SKDashboard() {
   const dashboardLoading = budgetLoading || fundsLoading || programsLoading || kkLoading;
   const totalBudget = sumAmounts(budget);
   const totalFunds = sumAmounts(funds);
+  const unallocatedFunds = totalFunds - totalBudget;
   const activeKK = kk.filter(
     (member) =>
       member.participation_status === "active" &&
@@ -164,93 +143,33 @@ export default function SKDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-7">
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-civic-navy via-[#153a59] to-civic-slate p-6 text-white shadow-lg sm:p-8">
-        <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
-        <div className="absolute -bottom-24 right-28 h-48 w-48 rounded-full bg-civic-emerald/20 blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" />
-              Sangguniang Kabataan
-              <span className="text-white/40">/</span>
-              {roleLabel(profile?.role)}
-            </div>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-              Welcome{profile?.full_name ? `, ${profile.full_name}` : ""}
-            </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-blue-100/80">
-              <span className="font-medium text-white">
-                {profile?.barangays?.name || "Barangay"}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {currentDate.toLocaleDateString("en-PH", {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="programs"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-civic-navy shadow-sm transition hover:bg-blue-50"
-            >
-              View programs
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <button
-              type="button"
-              onClick={refreshDashboard}
-              disabled={dashboardLoading}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/15 disabled:cursor-wait disabled:opacity-60"
-              aria-label="Refresh SK dashboard"
-              title="Refresh dashboard"
-            >
-              <RefreshCw className={`h-4 w-4 ${dashboardLoading ? "animate-spin" : ""}`} />
-            </button>
-            <div className="hidden h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-1 sm:flex">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={`${profile?.barangays?.name || "Barangay"} SK logo`}
-                  className="h-full w-full rounded-xl object-cover"
-                />
-              ) : (
-                <SystemLogo className="h-full w-full rounded-xl object-cover" />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <OfficialDashboardHero
+        portalLabel="Sangguniang Kabataan"
+        role={roleLabel(profile?.role)}
+        fullName={profile?.full_name}
+        barangayName={profile?.barangays?.name}
+        date={currentDate.toLocaleDateString("en-PH", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })}
+        logoUrl={logoUrl}
+        logoLabel={`${profile?.barangays?.name || "Barangay"} SK logo`}
+        actionTo="programs"
+        actionLabel="View programs"
+      />
 
       <ErrorBanner message={dashboardError} onRetry={refreshDashboard} />
 
       <section aria-label="SK overview">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-civic-navy">Youth governance at a glance</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              A snapshot of your SK programs, funds, and community
-            </p>
-          </div>
-          <span className="hidden text-xs font-medium text-slate-400 sm:block">
-            Live records
-          </span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricCard
-            to="budget"
-            label="SK budget allocated"
-            value={formatCurrency(totalBudget)}
-            detail={`${budget.length} allocation records`}
-            icon={PieChart}
-            tone="bg-blue-50 text-blue-700"
-            loading={budgetLoading}
-          />
-          <MetricCard
+        <DashboardSectionHeading
+          title="At a glance"
+          description="A snapshot of your SK programs, funds, and community"
+          trailing="Live records"
+        />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+          <DashboardMetricCard
             to="funds"
             label="Funds sourced"
             value={formatCurrency(totalFunds)}
@@ -259,16 +178,25 @@ export default function SKDashboard() {
             tone="bg-violet-50 text-violet-700"
             loading={fundsLoading}
           />
-          <MetricCard
+          <DashboardMetricCard
+            to="budget"
+            label="SK budget allocated"
+            value={formatCurrency(totalBudget)}
+            detail={`${budget.length} allocation records`}
+            icon={PieChart}
+            tone="bg-blue-50 text-blue-700"
+            loading={budgetLoading}
+          />
+          <DashboardMetricCard
             to="programs"
-            label="Active youth programs"
+            label="Ongoing programs"
             value={activePrograms}
             detail={`${programs.length} projects in total`}
             icon={FolderKanban}
             tone="bg-emerald-50 text-emerald-700"
             loading={programsLoading}
           />
-          <MetricCard
+          <DashboardMetricCard
             to="kk-monitoring"
             label="Active KK members"
             value={activeKK}
@@ -277,36 +205,54 @@ export default function SKDashboard() {
             tone="bg-amber-50 text-amber-700"
             loading={kkLoading}
           />
+          <DashboardMetricCard
+            to="budget"
+            label="Unallocated funds"
+            value={formatCurrency(unallocatedFunds)}
+            detail="Sourced funds less allocations"
+            icon={Landmark}
+            tone="bg-emerald-50 text-emerald-700"
+            loading={budgetLoading || fundsLoading}
+          />
         </div>
       </section>
 
+      <section aria-label="SK financial overview" className="space-y-3">
+        <DashboardSectionHeading
+          title="Financial overview"
+          description="Track SK allocations against sourced funds"
+        />
+        <DashboardOutlookPanel
+          eyebrow="SK financial health"
+          title="Funding overview"
+          icon={TrendingUp}
+          status={unallocatedFunds < 0 ? "Needs attention" : "On track"}
+          statusTone={unallocatedFunds < 0 ? "amber" : "emerald"}
+          stats={[
+            { label: "Total funds sourced", value: formatCurrency(totalFunds) },
+            {
+              label: "Unallocated funds",
+              value: formatCurrency(unallocatedFunds),
+              valueTone: unallocatedFunds < 0 ? "text-rose-700" : "text-civic-navy",
+            },
+          ]}
+          description={
+            unallocatedFunds < 0
+              ? "SK allocations currently exceed the recorded fund sources. Review the budget and funding records."
+              : "SK allocations are within recorded fund sources."
+          }
+          descriptionTone={unallocatedFunds < 0 ? "text-amber-800" : "text-slate-500"}
+        />
+      </section>
+
       <section>
-        <div className="mb-3">
-          <h2 className="text-lg font-bold text-civic-navy">SK tools & resources</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Jump into the tools you use to serve your community
-          </p>
-        </div>
+        <DashboardSectionHeading
+          title="Quick actions"
+          description="Jump into the tools you use to serve your community"
+        />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {quickActions.map(({ to, label, description, icon: Icon, tone }) => (
-            <Link
-              key={to}
-              to={to}
-              className="group flex min-w-0 items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-civic-emerald/40 hover:shadow-card-hover"
-            >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-800">
-                  {label}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-slate-500">
-                  {description}
-                </span>
-              </span>
-              <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-civic-emerald" />
-            </Link>
+          {quickActions.map((action) => (
+            <DashboardQuickAction key={action.to} {...action} />
           ))}
         </div>
       </section>

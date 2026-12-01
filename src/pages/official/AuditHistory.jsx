@@ -4,8 +4,12 @@ import AuditLogList from "../../components/ui/AuditLogList";
 import ErrorBanner from "../../components/ui/ErrorBanner";
 import { supabase } from "../../lib/supabaseClient";
 import { friendlySupabaseError } from "../../lib/validation";
-import { isSkRole } from "../../utils/roles";
-import { History } from "lucide-react";
+import {
+  isBarangayEditor,
+  isSkEditor,
+  isSkRole,
+} from "../../utils/roles";
+import { History, Trash2 } from "lucide-react";
 
 const PAGE_SIZE = 50;
 
@@ -15,9 +19,14 @@ export default function AuditHistory() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [clearingHistory, setClearingHistory] = useState(false);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const scope = isSkRole(profile?.role) ? "sk" : "barangay";
+  const canManageHistory = scope === "sk"
+    ? isSkEditor(profile?.role)
+    : isBarangayEditor(profile?.role);
 
   useEffect(() => {
     let active = true;
@@ -73,7 +82,7 @@ export default function AuditHistory() {
   }, [profile?.barangay_id, scope, refreshKey]);
 
   const loadMore = async () => {
-    if (!profile?.barangay_id || loadingMore || !hasMore) return;
+    if (!profile?.barangay_id || loadingMore || !hasMore || deletingId !== null || clearingHistory) return;
 
     setLoadingMore(true);
     setError("");
@@ -103,6 +112,58 @@ export default function AuditHistory() {
     }
   };
 
+  const handleDelete = async (row) => {
+    if (!profile?.barangay_id || deletingId !== null || clearingHistory || loadingMore) return;
+    if (!window.confirm("Delete this audit event? This action cannot be undone.")) return;
+
+    setDeletingId(row.id);
+    setError("");
+    try {
+      const { error: deleteError } = await supabase
+        .from("audit_logs")
+        .delete()
+        .eq("id", row.id)
+        .eq("barangay_id", profile.barangay_id)
+        .eq("scope", scope);
+
+      if (deleteError) {
+        setError(friendlySupabaseError(deleteError));
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (deleteError) {
+      setError(friendlySupabaseError(deleteError));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleClearHistory = async () => {
+    if (!profile?.barangay_id || clearingHistory || deletingId !== null || loadingMore) return;
+    const scopeLabel = scope === "sk" ? "SK" : "Barangay";
+    if (!window.confirm(`Permanently clear all ${scopeLabel} audit history for this barangay? This action cannot be undone.`)) return;
+
+    setClearingHistory(true);
+    setError("");
+    try {
+      const { error: deleteError } = await supabase
+        .from("audit_logs")
+        .delete()
+        .eq("barangay_id", profile.barangay_id)
+        .eq("scope", scope);
+
+      if (deleteError) {
+        setError(friendlySupabaseError(deleteError));
+      } else {
+        setRefreshKey((key) => key + 1);
+      }
+    } catch (deleteError) {
+      setError(friendlySupabaseError(deleteError));
+    } finally {
+      setClearingHistory(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex items-start gap-3">
@@ -125,10 +186,28 @@ export default function AuditHistory() {
         onRetry={() => setRefreshKey((key) => key + 1)}
       />
 
+      {canManageHistory && rows.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
+            onClick={handleClearHistory}
+            disabled={loading || loadingMore || clearingHistory || deletingId !== null}
+          >
+            <Trash2 className="h-4 w-4" />
+            {clearingHistory ? "Clearing history…" : "Clear all history"}
+          </button>
+        </div>
+      )}
+
       <AuditLogList
         rows={rows}
         loading={loading}
         emptyMessage="No changes have been recorded yet."
+        canDelete={canManageHistory}
+        deletingId={deletingId}
+        actionsDisabled={loadingMore || clearingHistory}
+        onDelete={handleDelete}
       />
 
       {hasMore && (
@@ -137,7 +216,7 @@ export default function AuditHistory() {
             type="button"
             className="btn-secondary"
             onClick={loadMore}
-            disabled={loadingMore}
+            disabled={loadingMore || clearingHistory || deletingId !== null}
           >
             {loadingMore ? "Loading history…" : "Load older events"}
           </button>

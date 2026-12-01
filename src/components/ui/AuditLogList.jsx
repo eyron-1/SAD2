@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 
 const ACTION_LABELS = {
   INSERT: 'Added',
@@ -64,7 +64,15 @@ function ChangeDetails({ data, emptyLabel }) {
   );
 }
 
-export default function AuditLogList({ rows, loading = false, emptyMessage = 'No audit events yet.' }) {
+export default function AuditLogList({
+  rows,
+  loading = false,
+  emptyMessage = 'No audit events yet.',
+  canDelete = false,
+  deletingId = null,
+  actionsDisabled = false,
+  onDelete,
+}) {
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('all');
 
@@ -146,6 +154,18 @@ export default function AuditLogList({ rows, loading = false, emptyMessage = 'No
               <time className="ml-auto text-xs text-slate-500" dateTime={row.created_at}>
                 {new Date(row.created_at).toLocaleString()}
               </time>
+              {canDelete && (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
+                  onClick={() => onDelete?.(row)}
+                  disabled={actionsDisabled || deletingId !== null}
+                  aria-label={`Delete ${ACTION_LABELS[row.action] || formatLabel(row.action)} audit event`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {deletingId === row.id ? 'Deleting…' : 'Delete'}
+                </button>
+              )}
             </div>
             <p className="text-xs text-slate-500">
               {row.actor_name || 'Official'}

@@ -15,6 +15,7 @@ import FormField from "../../components/ui/FormField";
 import ErrorBanner from "../../components/ui/ErrorBanner";
 import SelectedFilePreview from "../../components/ui/SelectedFilePreview";
 import Badge from "../../components/ui/Badge";
+import { ManagementPageHeader, ManagementStatCard } from "../../components/ui/ManagementUI";
 import ImageLightbox from "../../components/ui/ImageLightbox";
 import {
   BARANGAY_FINANCIAL_CATEGORIES,
@@ -300,69 +301,42 @@ export default function ExpenseManagement() {
   ];
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-            <Receipt className="w-8 h-8 text-civic-emerald" /> Expense
-            Management & Vouchers
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Record, verify, and document itemized barangay expenditures with
-            receipts.
-          </p>
-        </div>
-
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="Expense Management & Vouchers"
+        description="Record, verify, and document itemized barangay expenditures with receipts."
+        icon={Receipt}
+      >
         {canEdit && (
-          <button onClick={() => openModal()} className="btn-emerald shrink-0">
+          <button onClick={() => openModal()} className="btn-emerald">
             <Plus className="w-4 h-4" /> Record New Expense
           </button>
         )}
-      </div>
+      </ManagementPageHeader>
 
       <ErrorBanner message={error} />
 
       {/* Financial Telemetry KPI Cards */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Receipt className="w-4 h-4 text-amber-600" /> Total Recorded
-            Expenses
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱
-            {totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <PieChart className="w-4 h-4 text-blue-600" /> Total Allocated
-            Budget
-          </span>
-          <p className="text-2xl font-bold text-civic-navy">
-            ₱
-            {totalAllocated.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })}
-          </p>
-        </div>
-
-        <div className="card space-y-1">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Wallet className="w-4 h-4 text-emerald-600" /> Unspent Budget
-            Balance
-          </span>
-          <p
-            className={`text-2xl font-bold ${remainingBudget < 0 ? "text-rose-600" : "text-emerald-700"}`}
-          >
-            ₱
-            {remainingBudget.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })}
-          </p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ManagementStatCard
+          label="Total Recorded Expenses"
+          value={`₱${totalSpent.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`}
+          icon={Receipt}
+          tone="bg-amber-50 text-amber-700"
+        />
+        <ManagementStatCard
+          label="Total Allocated Budget"
+          value={`₱${totalAllocated.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`}
+          icon={PieChart}
+          tone="bg-blue-50 text-blue-700"
+        />
+        <ManagementStatCard
+          label="Unspent Budget Balance"
+          value={`₱${remainingBudget.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`}
+          icon={Wallet}
+          tone="bg-emerald-50 text-emerald-700"
+          valueTone={remainingBudget < 0 ? "text-rose-600" : "text-emerald-700"}
+        />
       </div>
 
       {/* Filter and Search Bar */}

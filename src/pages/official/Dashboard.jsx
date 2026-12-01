@@ -1,17 +1,20 @@
-import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSupabaseTable } from "../../hooks/useSupabaseTable";
 import { roleLabel } from "../../utils/roles";
 import ErrorBanner from "../../components/ui/ErrorBanner";
-import SystemLogo from "../../components/ui/SystemLogo";
+import {
+  OfficialDashboardHero,
+  DashboardMetricCard,
+  DashboardQuickAction,
+  DashboardSectionHeading,
+  DashboardOutlookPanel,
+} from "../../components/layout/OfficialDashboardShell";
 import {
   forecastAnnualSpend,
   sumAmounts,
   sumActiveAmounts,
 } from "../../lib/financial";
 import {
-  ArrowRight,
-  ArrowUpRight,
   BarChart3,
   Bot,
   FolderKanban,
@@ -56,46 +59,6 @@ const quickActions = [
     icon: Users,
   },
 ];
-
-function MetricCard({ to, label, value, detail, icon: Icon, tone, progress }) {
-  return (
-    <Link
-      to={to}
-      className="group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-civic-emerald/40 hover:shadow-card-hover focus-visible:outline-offset-4"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
-          {label}
-        </p>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-          <Icon className="h-5 w-5" />
-        </span>
-      </div>
-      <p className="mt-2 break-words text-[clamp(1.05rem,1.4vw,1.35rem)] font-bold tracking-tight text-civic-navy">
-        {value}
-      </p>
-      {progress !== undefined && (
-        <div
-          className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100"
-          role="progressbar"
-          aria-label="Total budget spent"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-        >
-          <div
-            className="h-full rounded-full bg-amber-500 transition-all"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      )}
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-xs text-slate-500">{detail}</span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-civic-emerald" />
-      </div>
-    </Link>
-  );
-}
 
 export default function Dashboard() {
   const { profile } = useAuth();
@@ -143,74 +106,32 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-7">
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-civic-navy via-[#153a59] to-civic-slate p-6 text-white shadow-lg sm:p-8">
-        <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
-        <div className="absolute -bottom-24 right-28 h-48 w-48 rounded-full bg-civic-emerald/20 blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" />
-              Barangay management
-              <span className="text-white/40">/</span>
-              {roleLabel(profile?.role)}
-            </div>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-              Welcome back{profile?.full_name ? `, ${profile.full_name}` : ""}
-            </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-blue-100/80">
-              <span className="font-medium text-white">
-                {profile?.barangays?.name || "Barangay"}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {currentDate.toLocaleDateString("en-PH", {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="reports"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-civic-navy shadow-sm transition hover:bg-blue-50"
-            >
-              View reports
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <div className="hidden h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-1 sm:flex">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={`${profile?.barangays?.name || "Barangay"} logo`}
-                  className="h-full w-full rounded-xl object-cover"
-                />
-              ) : (
-                <SystemLogo className="h-full w-full rounded-xl object-cover" />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <OfficialDashboardHero
+        portalLabel="Barangay management"
+        role={roleLabel(profile?.role)}
+        fullName={profile?.full_name}
+        barangayName={profile?.barangays?.name}
+        date={currentDate.toLocaleDateString("en-PH", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })}
+        logoUrl={logoUrl}
+        actionTo="reports"
+        actionLabel="View reports"
+      />
 
       <ErrorBanner message={e1 || e2 || e3 || e4 || e7} />
 
       <section aria-label="Barangay overview">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-civic-navy">At a glance</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              Key figures across your barangay operations
-            </p>
-          </div>
-          <span className="hidden text-xs font-medium text-slate-400 sm:block">
-            Live records
-          </span>
-        </div>
+        <DashboardSectionHeading
+          title="At a glance"
+          description="Key figures across your barangay operations"
+          trailing="Live records"
+        />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-          <MetricCard
+          <DashboardMetricCard
             to="funds"
             label="Funds sourced"
             value={formatCurrency(totalFunds)}
@@ -218,7 +139,7 @@ export default function Dashboard() {
             icon={Landmark}
             tone="bg-violet-50 text-violet-700"
           />
-          <MetricCard
+          <DashboardMetricCard
             to="budget"
             label="Total allocated"
             value={formatCurrency(totalBudget)}
@@ -226,7 +147,7 @@ export default function Dashboard() {
             icon={PieChart}
             tone="bg-blue-50 text-blue-700"
           />
-          <MetricCard
+          <DashboardMetricCard
             to="expenses"
             label="Total spent"
             value={formatCurrency(totalSpent)}
@@ -235,7 +156,7 @@ export default function Dashboard() {
             tone="bg-amber-50 text-amber-700"
             progress={spendPercentage}
           />
-          <MetricCard
+          <DashboardMetricCard
             to="programs"
             label="Ongoing programs"
             value={ongoingPrograms}
@@ -243,7 +164,7 @@ export default function Dashboard() {
             icon={FolderKanban}
             tone="bg-emerald-50 text-emerald-700"
           />
-          <MetricCard
+          <DashboardMetricCard
             to="feedback"
             label="New feedback"
             value={newFeedback}
@@ -254,115 +175,59 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section>
-        <div
-          className={`rounded-2xl border bg-white p-5 shadow-sm lg:col-span-3 sm:p-6 ${
-            forecastOverBudget || highUtilization
-              ? "border-amber-200"
-              : "border-slate-200/80"
-          }`}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                Financial health
-              </p>
-              <h2 className="mt-1 flex items-center gap-2 text-lg font-bold text-civic-navy">
-                <TrendingUp className="h-5 w-5 text-civic-emerald" />
-                {currentYear} budget outlook
-              </h2>
-            </div>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                forecastOverBudget
-                  ? "bg-rose-50 text-rose-700"
-                  : highUtilization
-                    ? "bg-amber-50 text-amber-800"
-                    : "bg-emerald-50 text-emerald-700"
-              }`}
-            >
-              {forecastOverBudget
+      <section aria-label="Barangay financial outlook" className="space-y-3">
+        <DashboardSectionHeading
+          title="Financial overview"
+          description="Monitor this year's spending against the approved allocation"
+        />
+        {yearBudget > 0 ? (
+          <DashboardOutlookPanel
+            eyebrow="Financial health"
+            title={`${currentYear} budget outlook`}
+            icon={TrendingUp}
+            status={
+              forecastOverBudget
                 ? "Needs attention"
                 : highUtilization
                   ? "High utilization"
-                  : "On track"}
-            </span>
-          </div>
-          {yearBudget > 0 ? (
-            <>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs font-medium text-slate-500">
-                    Spent to date
-                  </p>
-                  <p className="mt-1 text-xl font-bold text-civic-navy">
-                    {formatCurrency(yearSpend)}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs font-medium text-slate-500">
-                    Projected year-end spend
-                  </p>
-                  <p
-                    className={`mt-1 text-xl font-bold ${
-                      forecastOverBudget ? "text-rose-700" : "text-civic-navy"
-                    }`}
-                  >
-                    {formatCurrency(yearForecast)}
-                  </p>
-                </div>
-              </div>
-              <p
-                className={`mt-4 text-sm leading-relaxed ${
-                  forecastOverBudget || highUtilization
-                    ? "text-amber-800"
-                    : "text-slate-500"
-                }`}
-              >
+                  : "On track"
+            }
+            statusTone={forecastOverBudget ? "rose" : highUtilization ? "amber" : "emerald"}
+            stats={[
+              { label: "Spent to date", value: formatCurrency(yearSpend) },
+              {
+                label: "Projected year-end spend",
+                value: formatCurrency(yearForecast),
+                valueTone: forecastOverBudget ? "text-rose-700" : "text-civic-navy",
+              },
+            ]}
+            description={
+              <>
                 {forecastOverBudget
                   ? "At the current spending pace, expenses may exceed this year's allocation."
                   : highUtilization
                     ? "More than 85% of this year's allocation has been spent."
                     : "Current spending is within the annual allocation."}{" "}
                 Forecast annualizes spending across elapsed months.
-              </p>
-            </>
-          ) : (
-            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-              No {currentYear} allocation is recorded for this forecast.
-            </p>
-          )}
-        </div>
-
+              </>
+            }
+            descriptionTone={forecastOverBudget || highUtilization ? "text-amber-800" : "text-slate-500"}
+          />
+        ) : (
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-sm text-slate-500 shadow-sm sm:p-6">
+            No {currentYear} allocation is recorded for this forecast.
+          </div>
+        )}
       </section>
 
       <section>
-        <div className="mb-3">
-          <h2 className="text-lg font-bold text-civic-navy">Quick actions</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Common tools to keep your barangay moving
-          </p>
-        </div>
+        <DashboardSectionHeading
+          title="Quick actions"
+          description="Common tools to keep your barangay moving"
+        />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {quickActions.map(({ to, label, description, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className="group flex min-w-0 items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-civic-emerald/40 hover:shadow-card-hover"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-civic-emerald">
-                <Icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-800">
-                  {label}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-slate-500">
-                  {description}
-                </span>
-              </span>
-              <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-civic-emerald" />
-            </Link>
+          {quickActions.map((action) => (
+            <DashboardQuickAction key={action.to} {...action} />
           ))}
         </div>
       </section>

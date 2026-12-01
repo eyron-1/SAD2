@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { ManagementPageHeader } from '../../components/ui/ManagementUI';
 import Badge from '../../components/ui/Badge';
 import ImageLightbox from '../../components/ui/ImageLightbox';
 import { MessageSquare, Phone, Calendar, Image as ImageIcon, UserCheck, Eye, Trash2 } from 'lucide-react';
@@ -74,16 +75,12 @@ export default function SKFeedback() {
   const filteredRows = statusFilter === 'all' ? rows : rows.filter((r) => r.status === statusFilter);
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-civic-navy flex items-center gap-3">
-          <MessageSquare className="w-8 h-8 text-emerald-500" /> SK Community Feedback
-        </h1>
-        <p className="text-slate-600 text-sm mt-1">
-          Feedback and concerns submitted directly to the Sangguniang Kabataan by community members.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <ManagementPageHeader
+        title="SK Community Feedback"
+        description="Feedback and concerns submitted directly to the Sangguniang Kabataan by community members."
+        icon={MessageSquare}
+      />
 
       <ErrorBanner message={fetchError || actionError} />
 
@@ -92,7 +89,7 @@ export default function SKFeedback() {
         <button
           onClick={() => setStatusFilter('all')}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-            statusFilter === 'all' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            statusFilter === 'all' ? 'bg-civic-navy text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
           }`}
         >
           All ({rows.length})
@@ -104,7 +101,7 @@ export default function SKFeedback() {
               key={s}
               onClick={() => setStatusFilter(s)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors flex items-center gap-1.5 ${
-                statusFilter === s ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                statusFilter === s ? 'bg-civic-navy text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
               }`}
             >
               {s.replace(/_/g, ' ')}
