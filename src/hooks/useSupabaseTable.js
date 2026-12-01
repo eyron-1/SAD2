@@ -69,11 +69,16 @@ export function useSupabaseTable(table, barangayId, { orderBy = 'created_at', as
       .update(payload)
       .eq('id', id)
       .eq('barangay_id', barangayId)
-      .select()
+      .select('id')
       .single();
     if (uError) return { error: friendlySupabaseError(uError) };
-    setRows((prev) => prev.map((r) => (r.id === id ? data : r)));
-    return { data };
+    const updatedRow = {
+      ...rows.find((row) => row.id === id),
+      ...payload,
+      id: data.id,
+    };
+    setRows((prev) => prev.map((row) => (row.id === id ? { ...row, ...payload } : row)));
+    return { data: updatedRow };
   };
 
   const deleteRow = async (id) => {

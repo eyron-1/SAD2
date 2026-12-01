@@ -131,7 +131,7 @@ export default function FeedbackForm() {
         <div className={`bg-gradient-to-br ${accentClasses} px-6 py-10 text-white sm:px-10`}>
           <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-300" strokeWidth={1.6} />
           <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">Feedback sent</p>
-          <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Thank you for speaking up.</h1>
+          <h1 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">Thank you for speaking up.</h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/80">
             Your message has been sent to {recipientName}. The officials will review it.
           </p>

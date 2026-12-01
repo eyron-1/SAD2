@@ -101,7 +101,7 @@ export default function PublicOverview() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-blue-200">Budget status</p>
-              <h2 className="mt-1 font-display text-xl font-bold">{utilization}% utilized</h2>
+              <h2 className="mt-1 font-display text-xl font-bold text-white">{utilization}% utilized</h2>
             </div>
             <ArrowUpRight className="h-5 w-5 text-emerald-300" />
           </div>
