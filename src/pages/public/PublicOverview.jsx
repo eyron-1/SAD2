@@ -5,7 +5,8 @@ import ErrorBanner from '../../components/ui/ErrorBanner';
 import SystemLogo from '../../components/ui/SystemLogo';
 import PublicMetricCard from '../../components/public/PublicMetricCard';
 import { sumAmounts, sumActiveAmounts } from '../../lib/financial';
-import { FolderKanban, Landmark, PieChart, Receipt, CalendarDays, Siren, Package, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { getDateBasedProgramStatus, getPhilippineDateString } from '../../lib/programStatus';
+import { FolderKanban, Landmark, PieChart, Receipt, CalendarDays, ShieldCheck, ArrowUpRight } from 'lucide-react';
 
 const formatCurrency = (value) => new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -20,9 +21,6 @@ export default function PublicOverview() {
   const { rows: allocations, error: e1 } = useSupabaseTable('budget_allocations', barangay?.id);
   const { rows: expenses, error: e2 } = useSupabaseTable('expenses', barangay?.id);
   const { rows: programs, error: e3 } = useSupabaseTable('programs', barangay?.id);
-  const { rows: activities, error: e8 } = useSupabaseTable('activity_calendar', barangay?.id, { orderBy: 'starts_at', ascending: true });
-  const { rows: incidents, error: e10 } = useSupabaseTable('disaster_incidents', barangay?.id, { orderBy: 'incident_date' });
-  const { rows: distributions, error: e11 } = useSupabaseTable('relief_distributions', barangay?.id, { orderBy: 'distributed_on' });
 
   if (bLoading) return <p role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-sm font-medium text-slate-500">Loading barangay profile…</p>;
   if (bError || !barangay) return <ErrorBanner message={bError || 'Barangay not found.'} />;
@@ -31,9 +29,9 @@ export default function PublicOverview() {
   const totalFunds = sumAmounts(funds);
   const totalSpent = sumActiveAmounts(expenses);
   const ongoingPrograms = programs.filter((p) => p.status === 'ongoing').length;
-  const upcomingActivities = activities.filter((item) => new Date(item.starts_at) >= new Date()).slice(0, 4);
-  const publicIncidents = incidents.filter((item) => item.is_public).slice(0, 4);
-  const publicDistributions = distributions.filter((item) => item.is_public).slice(0, 4);
+  const recentPrograms = [...programs]
+    .sort((a, b) => new Date(b.created_at || b.start_date || 0) - new Date(a.created_at || a.start_date || 0))
+    .slice(0, 4);
   const utilization = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
 
   return (
@@ -59,7 +57,7 @@ export default function PublicOverview() {
         </div>
       </section>
 
-      <ErrorBanner message={e12 || e1 || e2 || e3 || e8 || e10 || e11} />
+      <ErrorBanner message={e12 || e1 || e2 || e3} />
 
       <section aria-label="Barangay public summary" className="space-y-3">
         <div>
@@ -78,22 +76,39 @@ export default function PublicOverview() {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-civic-emerald">Community calendar</p>
-              <h2 className="mt-1 text-xl font-bold text-civic-navy">Upcoming activities</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-civic-emerald">BARANGAY PROGRAMS</p>
+              <h2 className="mt-1 text-xl font-bold text-civic-navy">Recently published</h2>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><CalendarDays className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><FolderKanban className="h-5 w-5" /></span>
           </div>
           <div className="mt-5 divide-y divide-slate-100">
-            {upcomingActivities.map((item) => (
-              <div key={item.id} className="py-3 first:pt-0 last:pb-0">
-                <p className="text-sm font-bold text-slate-800">{item.title}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {new Date(item.starts_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}
-                  {item.location ? ` · ${item.location}` : ''}
-                </p>
-              </div>
-            ))}
-            {upcomingActivities.length === 0 && <p className="py-6 text-center text-sm text-slate-500">No upcoming public activities posted.</p>}
+            {recentPrograms.map((program) => {
+              const effectiveStatus = getDateBasedProgramStatus(program, getPhilippineDateString());
+              const statusLabel = effectiveStatus || program.status || 'published';
+              const statusStyle = statusLabel === 'ongoing'
+                ? 'bg-emerald-100 text-emerald-800'
+                : statusLabel === 'completed'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-slate-100 text-slate-700';
+
+              return (
+                <div key={program.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-800">{program.title}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      {program.start_date
+                        ? new Date(`${program.start_date}T00:00:00`).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+                        : 'Schedule not specified'}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle}`}>
+                    {statusLabel}
+                  </span>
+                </div>
+              );
+            })}
+            {recentPrograms.length === 0 && <p className="py-6 text-center text-sm text-slate-500">No barangay programs have been published yet.</p>}
           </div>
         </article>
 
@@ -114,40 +129,6 @@ export default function PublicOverview() {
         </article>
       </section>
 
-      <section className="space-y-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-civic-emerald">Public updates</p>
-          <h2 className="mt-1 text-xl font-bold text-civic-navy">Community response and support</h2>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="flex items-center gap-2 font-bold text-civic-navy"><Siren className="h-4 w-4 text-amber-600" />Incident updates</h3>
-            <div className="mt-4 space-y-3">
-              {publicIncidents.map((item) => (
-                <div key={item.id} className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-sm font-semibold text-slate-800">{item.title}</p>
-                  <p className="mt-1 text-xs text-slate-500">{item.incident_type} · {item.status} · {item.incident_date}{item.location ? ` · ${item.location}` : ''}</p>
-                </div>
-              ))}
-              {publicIncidents.length === 0 && <p className="text-sm text-slate-500">No public incident updates posted.</p>}
-            </div>
-          </article>
-
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="flex items-center gap-2 font-bold text-civic-navy"><Package className="h-4 w-4 text-civic-emerald" />Relief distributions</h3>
-            <div className="mt-4 space-y-3">
-              {publicDistributions.map((item) => (
-                <div key={item.id} className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-sm font-semibold text-slate-800">{item.item_name}: {item.quantity} {item.unit}</p>
-                  <p className="mt-1 text-xs text-slate-500">{item.distributed_on}{item.location ? ` · ${item.location}` : ''}</p>
-                </div>
-              ))}
-              {publicDistributions.length === 0 && <p className="text-sm text-slate-500">No relief distributions posted.</p>}
-            </div>
-          </article>
-        </div>
-      </section>
     </div>
   );
 }
